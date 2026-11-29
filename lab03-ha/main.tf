@@ -1,4 +1,12 @@
 terraform {
+  backend "s3" {
+    bucket       = "tfstate-989925973894"
+    key          = "lab03-ha/terraform.tfstate"
+    region       = "us-east-2"
+    use_lockfile = true
+    encrypt      = true
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -14,7 +22,7 @@ provider "aws" {
 # ======================= RED =======================
 resource "aws_vpc" "lab" {
   cidr_block = "10.10.0.0/16"
-  tags = { Name = "lab03-vpc" }
+  tags       = { Name = "lab03-vpc" }
 }
 
 resource "aws_subnet" "a" {
@@ -22,7 +30,7 @@ resource "aws_subnet" "a" {
   cidr_block              = "10.10.1.0/24"
   availability_zone       = var.azs[0]
   map_public_ip_on_launch = true
-  tags = { Name = "lab03-subnet-a" }
+  tags                    = { Name = "lab03-subnet-a" }
 }
 
 resource "aws_subnet" "b" {
@@ -30,7 +38,7 @@ resource "aws_subnet" "b" {
   cidr_block              = "10.10.2.0/24"
   availability_zone       = var.azs[1]
   map_public_ip_on_launch = true
-  tags = { Name = "lab03-subnet-b" }
+  tags                    = { Name = "lab03-subnet-b" }
 }
 
 resource "aws_internet_gateway" "igw" {
@@ -89,7 +97,7 @@ resource "aws_security_group" "web" {
     from_port       = 80
     to_port         = 80
     protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]   # origen = otro SG
+    security_groups = [aws_security_group.alb.id] # origen = otro SG
   }
   egress {
     from_port   = 0

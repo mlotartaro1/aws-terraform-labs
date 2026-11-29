@@ -1,4 +1,12 @@
 terraform {
+  backend "s3" {
+    bucket       = "tfstate-989925973894"
+    key          = "lab04-private/terraform.tfstate"
+    region       = "us-east-2"
+    use_lockfile = true
+    encrypt      = true
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -18,7 +26,7 @@ provider "aws" {
 # ======================= VPC =======================
 resource "aws_vpc" "lab" {
   cidr_block = "10.10.0.0/16"
-  tags = { Name = "lab04-vpc" }
+  tags       = { Name = "lab04-vpc" }
 }
 
 resource "aws_internet_gateway" "igw" {
@@ -32,7 +40,7 @@ resource "aws_subnet" "pub_a" {
   cidr_block              = "10.10.1.0/24"
   availability_zone       = var.azs[0]
   map_public_ip_on_launch = true
-  tags = { Name = "lab04-publica-a" }
+  tags                    = { Name = "lab04-publica-a" }
 }
 
 resource "aws_subnet" "pub_b" {
@@ -40,7 +48,7 @@ resource "aws_subnet" "pub_b" {
   cidr_block              = "10.10.2.0/24"
   availability_zone       = var.azs[1]
   map_public_ip_on_launch = true
-  tags = { Name = "lab04-publica-b" }
+  tags                    = { Name = "lab04-publica-b" }
 }
 
 # ================= SUBREDES PRIVADAS (servidores) =================
@@ -48,14 +56,14 @@ resource "aws_subnet" "priv_a" {
   vpc_id            = aws_vpc.lab.id
   cidr_block        = "10.10.11.0/24"
   availability_zone = var.azs[0]
-  tags = { Name = "lab04-privada-a" }
+  tags              = { Name = "lab04-privada-a" }
 }
 
 resource "aws_subnet" "priv_b" {
   vpc_id            = aws_vpc.lab.id
   cidr_block        = "10.10.12.0/24"
   availability_zone = var.azs[1]
-  tags = { Name = "lab04-privada-b" }
+  tags              = { Name = "lab04-privada-b" }
 }
 
 # ================= NAT GATEWAY =================
@@ -66,7 +74,7 @@ resource "aws_eip" "nat" {
 
 resource "aws_nat_gateway" "nat" {
   allocation_id = aws_eip.nat.id
-  subnet_id     = aws_subnet.pub_a.id        # el NAT vive en una subred PÚBLICA
+  subnet_id     = aws_subnet.pub_a.id # el NAT vive en una subred PÚBLICA
   tags          = { Name = "lab04-nat" }
   depends_on    = [aws_internet_gateway.igw]
 }
@@ -76,7 +84,7 @@ resource "aws_route_table" "publica" {
   vpc_id = aws_vpc.lab.id
   route {
     cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.igw.id   # pública → Internet Gateway
+    gateway_id = aws_internet_gateway.igw.id # pública → Internet Gateway
   }
   tags = { Name = "lab04-rt-publica" }
 }
@@ -85,7 +93,7 @@ resource "aws_route_table" "privada" {
   vpc_id = aws_vpc.lab.id
   route {
     cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.nat.id    # privada → NAT Gateway
+    nat_gateway_id = aws_nat_gateway.nat.id # privada → NAT Gateway
   }
   tags = { Name = "lab04-rt-privada" }
 }
