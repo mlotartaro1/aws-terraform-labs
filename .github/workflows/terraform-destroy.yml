@@ -11,6 +11,7 @@ on:
         options:
           - lab01-vpc
           - lab02-web
+          - lab05-web
       confirmar:
         description: "Escribi destroy para confirmar"
         required: true
