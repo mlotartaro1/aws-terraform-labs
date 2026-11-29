@@ -22,7 +22,7 @@ provider "aws" {
 variable "web_repo_sub" {
   description = "Repo de la web con IDs inmutables (usuario@id/repo@id)"
   type        = string
-  default     = "mlotartaro1@145944008/cheys-molino@NUMERO"
+  default     = "mlotartaro1@145944008/cheys@1476102902"
 }
 
 data "aws_caller_identity" "current" {}
