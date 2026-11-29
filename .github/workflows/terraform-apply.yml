@@ -11,8 +11,9 @@ on:
         options:
           - lab01-vpc
           - lab02-web
+          - lab03-ha
+          - lab04-private
           - lab05-web
-
 permissions:
   id-token: write
   contents: read
